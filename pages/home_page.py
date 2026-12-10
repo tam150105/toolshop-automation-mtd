@@ -100,3 +100,7 @@ class HomePage(BasePage):
 
     def prices(self) -> list[float]:
         return [money(price) for price in self.product_prices.all_inner_texts()]
+
+    def click_footer_github_link(self):
+        self.footer_github_link.scroll_into_view_if_needed()
+        self.footer_github_link.click()
