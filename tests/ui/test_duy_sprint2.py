@@ -1,6 +1,6 @@
+import re
 from playwright.sync_api import expect
 import pytest
-import re
 
 from pages.contact_page import ContactPage
 from pages.home_page import HomePage
@@ -23,12 +23,13 @@ def test_contact_upload_empty_file_shows_confirmation(page, tmp_path):
         last="Nguyen",
         email="duy.test@example.com",
         subject="webmaster",
-        message="Testing empty file attachment in contact form.",
+        message="Testing empty file attachment in contact form submission on Toolshop.",
     )
     contact_page.attach(empty_file)
     contact_page.submit()
 
     expect(contact_page.success).to_be_visible()
+    expect(contact_page.success).to_contain_text("Thanks for your message! We will contact you shortly.")
 
 
 @pytest.mark.ui
@@ -45,5 +46,4 @@ def test_footer_github_link_opens_new_tab(page):
         home_page.footer_github_link.click()
 
     new_tab = new_page_info.value
-    new_tab.wait_for_load_state()
-    expect(new_tab).to_have_url(re.compile(r"github\.com"))
+    expect(new_tab).to_have_url(re.compile(r"^https://github\.com/"))
