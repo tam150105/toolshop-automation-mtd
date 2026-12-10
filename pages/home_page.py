@@ -31,7 +31,9 @@ class HomePage(BasePage):
         # Next-page control. PROD: <button data-test="pagination-next">. BUGGY: <li class="pagination-next"><a>
         # without data-test. Test id first, CSS as fallback: same page object on both environments.
         self.pagination_next = page.get_by_test_id("pagination-next").or_(page.locator(".pagination-next a"))
-        self.footer_github_link = page.get_by_test_id("footer-learn-github").or_(page.get_by_role("link", name="https://github.com/tam150105/toolshop-automation-mtd"))
+        self.footer_github_link = page.get_by_test_id("footer-learn-github").or_(
+            page.get_by_role("link", name=re.compile(r"github", re.I))
+        )
 
     def open(self):
         """Return only after the first product list has arrived.
