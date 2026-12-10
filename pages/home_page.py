@@ -32,7 +32,7 @@ class HomePage(BasePage):
         # without data-test. Test id first, CSS as fallback: same page object on both environments.
         self.pagination_next = page.get_by_test_id("pagination-next").or_(page.locator(".pagination-next a"))
         self.footer_github_link = page.get_by_test_id("footer-learn-github").or_(
-            page.get_by_role("link", name=re.compile(r"github", re.I))
+            page.get_by_role("link", name="GitHub repo", exact=True)
         )
 
     def open(self):
