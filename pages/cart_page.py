@@ -22,3 +22,9 @@ class CartPage(BasePage):
 
     def total_value(self) -> float:
         return money(self.total.inner_text())
+
+    def return_to_shopping(self):
+        from pages.home_page import HomePage
+
+        self.continue_shopping.click()
+        return HomePage(self.page)
