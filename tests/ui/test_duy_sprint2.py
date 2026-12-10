@@ -7,21 +7,18 @@ from pages.home_page import HomePage
 
 
 @pytest.mark.ui
-def test_contact_upload_empty_file_shows_confirmation(page, tmp_path):
-    """Kiểm tra gửi form liên hệ có đính kèm tệp rỗng 0 byte thành công.
+def test_contact_upload_empty_file_shows_confirmation(logged_in_page, tmp_path):
+    """Kiểm tra gửi form liên hệ bằng tài khoản đăng nhập có đính kèm tệp rỗng 0 byte.
 
-    Tiền điều kiện: Người dùng ở trang Contact và có tệp hợp lệ dung lượng 0 byte.
+    Tiền điều kiện: Đã đăng nhập bằng tài khoản riêng qua logged_in_page và có tệp 0 byte.
     Kết quả mong đợi: Form gửi thành công và hiển thị thông báo xác nhận.
     """
     empty_file = tmp_path / "empty.txt"
     empty_file.write_bytes(b"")
 
-    contact_page = ContactPage(page)
+    contact_page = ContactPage(logged_in_page)
     contact_page.open()
-    contact_page.fill_form(
-        first="Duy",
-        last="Nguyen",
-        email="duy.test@example.com",
+    contact_page.fill_message_details(
         subject="webmaster",
         message="Testing empty file attachment in contact form submission on Toolshop.",
     )
@@ -29,7 +26,9 @@ def test_contact_upload_empty_file_shows_confirmation(page, tmp_path):
     contact_page.submit()
 
     expect(contact_page.success).to_be_visible()
-    expect(contact_page.success).to_contain_text("Thanks for your message! We will contact you shortly.")
+    expect(contact_page.success).to_contain_text(
+        "Thanks for your message! We will contact you shortly."
+    )
 
 
 @pytest.mark.ui

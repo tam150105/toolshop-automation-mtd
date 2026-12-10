@@ -24,6 +24,11 @@ class ContactPage(BasePage):
         self.message.fill(message)
         return self
 
+    def fill_message_details(self, subject: str, message: str):
+        self.subject.select_option(subject)
+        self.message.fill(message)
+        return self
+    
     def attach(self, path):
         self.attachment.set_input_files(path)
         return self
