@@ -1,4 +1,5 @@
 from pages.base_page import BasePage
+from pages.cart_page import money
 
 
 class ProductPage(BasePage):
@@ -9,6 +10,10 @@ class ProductPage(BasePage):
         self.quantity = page.get_by_test_id("quantity")
         self.add_to_cart_button = page.get_by_test_id("add-to-cart")
 
+    def open_by_id(self, product_id):
+        self.page.goto(f"{self.route_prefix}/product/{product_id}")
+        return self
+
     def add_to_cart(self, quantity: int = 1):
         if quantity != 1:
             self.quantity.fill(str(quantity))
@@ -16,4 +21,4 @@ class ProductPage(BasePage):
         return self
 
     def price(self) -> float:
-        return float(self.unit_price.inner_text())
+        return money(self.unit_price.inner_text())

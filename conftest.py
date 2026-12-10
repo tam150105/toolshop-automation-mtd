@@ -16,6 +16,7 @@ import pytest
 from playwright.sync_api import APIRequestContext, Playwright, expect
 
 from pages.base_page import BasePage
+from pages.login_page import LoginPage
 
 def _load_dotenv(path: Path = Path(__file__).with_name(".env")) -> None:
     """Read KEY=VALUE lines from .env. Variables already set in the shell win."""
@@ -155,3 +156,14 @@ def logged_in_page(new_context, auth_state: str):
     """A page in its own fresh context, already logged in (pytest-playwright tracing still applies)."""
     context = new_context(storage_state=auth_state)
     return context.new_page()
+
+
+@pytest.fixture
+def isolated_cart_page(page, api: APIRequestContext):
+    """Use a fresh account for each test that changes the cart."""
+    email, password = new_email(), strong_password()
+    response = register_user(api, email, password)
+    assert response.status == 201, f"register failed: {response.status} {response.text()}"
+    LoginPage(page).open().login(email, password)
+    expect(page).to_have_url(re.compile(r"/account$"))
+    return page
