@@ -17,6 +17,11 @@ class CartPage(BasePage):
         self.total = page.get_by_test_id("cart-total")
         self.continue_shopping = page.get_by_test_id("continue-shopping")
 
+    def change_first_item_quantity(self, quantity: int) -> None:
+        quantity_input = self.quantities.first
+        quantity_input.fill(str(quantity))
+        quantity_input.press("Tab")
+
     def line_totals(self) -> list[float]:
         return [money(t) for t in self.line_prices.all_inner_texts()]
 
