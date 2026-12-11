@@ -68,3 +68,7 @@ pytest tests/ui/test_catalog.py tests/ui/test_cart.py tests/bdd -v --browser chr
 **Test phát hiện.** `tests/ui/test_cart.py::test_cart_continue_shopping_returns_to_product_grid` bấm được nút và xác nhận danh sách sản phẩm xuất hiện trên PROD, nhưng không tìm thấy nút trên BUGGY.
 
 **Bằng chứng.** [Ảnh màn hình giỏ thiếu Continue Shopping](screenshots/BUG-003.png). Trace của ca tiếp tục mua sắm được lưu kèm lượt chạy BUGGY trên máy.
+
+## Artifact CI & đối chiếu trace trên `main` (TV3)
+
+- [Artifact `report-buggy` của lượt CI trên `main` (`aa09f9b`)](https://github.com/tam150105/toolshop-automation-mtd/actions/runs/48788582507/artifacts/16524103267) — tải báo cáo CI và `trace.zip` để đối chiếu chi tiết các ca lỗi (3 job PROD trên `aa09f9b` đều 32 passed).
