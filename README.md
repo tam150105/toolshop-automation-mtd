@@ -107,12 +107,26 @@ _Minh tự bổ sung phần sử dụng AI của mình theo từng sprint._
 
 ### Thành viên 3 – Duy
 
-_Duy tự bổ sung phần sử dụng AI của mình theo từng sprint._
+### Thành viên 3 – Duy
+
+| Sprint | Nội dung có AI hỗ trợ | Đã kiểm tra và chỉnh sửa |
+| --- | --- | --- |
+| Sprint 2 | AI hỗ trợ phác thảo test UI cho luồng Contact gửi tệp đính kèm rỗng và mở liên kết GitHub ở tab mới (`tests/ui/test_duy_sprint2.py`). | Đã rà lại selector, cách bắt tab mới và assertion trên PROD/BUGGY; tinh chỉnh các bước chờ/kiểm tra để chạy ổn định và đúng quy ước của nhóm. |
+| Sprint 3 | AI hỗ trợ rà soát đối chiếu báo cáo lỗi `BUG-001`–`BUG-003` với ảnh chụp/trace và soạn ghi chú bổ sung, cấu trúc mục tài liệu. | Đã đối chiếu trực tiếp với ảnh bằng chứng, trace và kết quả CI/artifact trên `main`; bỏ các bản ảnh trùng khác chữ hoa/thường, chuẩn hóa đường dẫn tương đối (`/`), gắn đúng link artifact |
 
 ## CI/CD & Minh chứng
+
+- [Báo cáo lỗi Toolshop BUGGY](docs/BUG_REPORT.md)
 
 ### Debug lỗi trên CI bằng Playwright Trace Viewer
 ![Trace Viewer](docs/screenshots/trace-viewer.png)
 
-### Lượt chạy CI xanh cả 3 trình duyệt trên `main`
+#### Lượt chạy CI xanh cả 3 trình duyệt trên `main`
+![CI Green](docs/screenshots/ci-green.png)
+
+
+##### Debug lỗi trên CI bằng Playwright Trace Viewer
+![Trace Viewer](docs/screenshots/trace-viewer.png)
+
+###### Lượt chạy CI xanh cả 3 trình duyệt trên `main`
 ![CI Green](docs/screenshots/ci-green.png)
