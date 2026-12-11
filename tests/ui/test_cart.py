@@ -56,3 +56,29 @@ def test_cart_continue_shopping_returns_to_product_grid(isolated_cart_page, api)
 
     catalog = cart.return_to_shopping()
     expect(catalog.product_names.first).to_be_visible()
+
+def test_cart_change_quantity_recalculates_line_total(isolated_cart_page, api):
+    """Goal: verify the line total is recalculated after editing the cart quantity.
+    Precondition: an API-created account has an empty cart and a product supports two units.
+    Expected: changing the quantity from one to two updates the line total to twice the unit price.
+    """
+    initial_quantity = 1
+    updated_quantity = 2
+    item = find_purchasable_product(api, updated_quantity)
+    product = ProductPage(isolated_cart_page).open_by_id(item["id"])
+    unit_price = product.price()
+
+    product.add_to_cart(quantity=initial_quantity)
+    expect(product.cart_quantity).to_have_text(str(initial_quantity))
+    cart = product.go_to_cart()
+    expect(cart.product_titles).to_have_text([item["name"]])
+    expect(cart.quantities.first).to_have_value(str(initial_quantity))
+    expect(cart.line_prices).to_have_text([f"${unit_price:,.2f}"])
+
+    quantity_input = cart.quantities.first
+    quantity_input.fill(str(updated_quantity))
+    quantity_input.press("Tab")
+
+    expect(quantity_input).to_have_value(str(updated_quantity))
+    expected_total = unit_price * updated_quantity
+    expect(cart.line_prices).to_have_text([f"${expected_total:,.2f}"])
