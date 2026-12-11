@@ -115,18 +115,10 @@ _Minh tự bổ sung phần sử dụng AI của mình theo từng sprint._
 | Sprint 3 | AI hỗ trợ rà soát đối chiếu báo cáo lỗi `BUG-001`–`BUG-003` với ảnh chụp/trace và soạn ghi chú bổ sung, cấu trúc mục tài liệu. | Đã đối chiếu trực tiếp với ảnh bằng chứng, trace và kết quả CI/artifact trên `main`; bỏ các bản ảnh trùng khác chữ hoa/thường, chuẩn hóa đường dẫn tương đối (`/`), gắn đúng link artifact |
 
 ## CI/CD & Minh chứng
-
-- [Báo cáo lỗi Toolshop BUGGY](docs/BUG_REPORT.md)
+![Báo cáo lỗi Toolshop BUGGY](docs/BUG_REPORT.md)
 
 ### Debug lỗi trên CI bằng Playwright Trace Viewer
 ![Trace Viewer](docs/screenshots/trace-viewer.png)
 
-#### Lượt chạy CI xanh cả 3 trình duyệt trên `main`
-![CI Green](docs/screenshots/ci-green.png)
-
-
-##### Debug lỗi trên CI bằng Playwright Trace Viewer
-![Trace Viewer](docs/screenshots/trace-viewer.png)
-
-###### Lượt chạy CI xanh cả 3 trình duyệt trên `main`
+### Lượt chạy CI xanh cả 3 trình duyệt trên `main`
 ![CI Green](docs/screenshots/ci-green.png)
