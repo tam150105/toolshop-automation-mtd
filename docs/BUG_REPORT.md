@@ -143,8 +143,14 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 
 **Test phát hiện.** `tests/ui/test_network.py::test_home_with_empty_product_list_shows_no_results` xanh trên PROD và đỏ trên BUGGY.
 
-**Bằng chứng.** [Log BUG-007](logs/tv2-buggy-17.log#L39-L41) — cả PROD và BUGGY đều dùng cùng phản hồi giả lập `EMPTY_PAGE` qua `page.route()`. Trên PROD hiển thị `There are no products found.`, còn trên BUGGY log Playwright ghi nhận `get_by_test_id("no-results")` không xuất hiện sau 15000ms.
+**Bằng chứng.** [Log BUG-007](logs/tv2-buggy-17.log#L39-L41) và [Ảnh màn hình BUG-007](screenshots/BUG-007.png) — cả PROD và BUGGY đều dùng cùng phản hồi giả lập `EMPTY_PAGE` qua `page.route()`. Trên PROD hiển thị `There are no products found.`, còn trên BUGGY log Playwright ghi nhận `get_by_test_id("no-results")` không xuất hiện sau `15000ms`; trace chi tiết nằm trong `trace.zip` của ca `test_home_with_empty_product_list_shows_no_results` thuộc artifact `report-buggy` (lượt CI trên `main` `aa09f9b`).
 
 ## Artifact CI & đối chiếu trace trên `main` (TV3)
 
 - [Artifact `report-buggy` của lượt CI trên `main` (`aa09f9b`)](https://github.com/tam150105/toolshop-automation-mtd/actions/runs/48788582507/artifacts/16524103267) — tải báo cáo CI và `trace.zip` để đối chiếu chi tiết các ca lỗi (3 job PROD trên `aa09f9b` đều 32 passed).
+
+## Không tính
+
+- `test_cart_add_product_quantity_two_is_stored` (`ERROR` ở lượt chạy riêng trên máy): gặp `404 Not Found` tại `POST /carts` do khác biệt endpoint/luồng API giữa hai phiên bản, không phải lỗi nghiệp vụ.
+- `test_account_logged_in_page_shows_user_menu` (`ERROR` / lệch route khi thiếu cấu hình): ở lượt chạy riêng chưa đặt `ROUTE_PREFIX=/#` bị timeout ở `auth_state` do cấu hình môi trường/route, không tính là lỗi nghiệp vụ.
+- Các ca `FAILED` trùng lỗi đã ghi nhận ở trên (như các lượt chạy lặp lại cùng một lỗi hiển thị thành tiền dòng sản phẩm hoặc cùng một lỗi API/giao diện đã có mã `BUG-001`–`BUG-007`): gộp/quy về mã lỗi gốc thay vì tính thêm lỗi mới.
