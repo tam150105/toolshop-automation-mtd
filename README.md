@@ -2,6 +2,14 @@
 
 [![CI](https://github.com/tam150105/toolshop-automation-mtd/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tam150105/toolshop-automation-mtd/actions/workflows/ci.yml)
 
+## Phân công thành viên
+
+| Thành viên | Phần việc phụ trách |
+| --- | --- |
+| TV1 – Tâm (`tam150105`) | Viết test smoke và các ca UI về danh mục, bộ lọc giá, chi tiết sản phẩm và giỏ hàng. Viết luồng BDD tìm sản phẩm rồi thêm vào giỏ, bổ sung Page Object, đối chiếu PROD/BUGGY và báo cáo BUG-001 đến BUG-003. Soạn hướng dẫn cài đặt, chạy test và bảng ca kiểm thử UI/BDD. Điều phối minh chứng AI và review PR của Duy. |
+| TV2 – Minh (`CMTran2005`) | Viết test API, test route, test đọc dữ liệu JSON và ca UI trang tài khoản. Phụ trách fixture, token và phiên đăng nhập đã lưu. Đối chiếu API/route trên PROD và BUGGY, báo cáo BUG-004 đến BUG-007, bổ sung bảng ca kiểm thử API/route và review PR của Tâm. |
+| TV3 – Duy (`DNOPRO120`) | Viết test tải tệp lên và mở tab mới. Thiết lập GitHub Actions trên Chromium, Firefox và WebKit, thêm job BUGGY và quản lý artifact. Tổng hợp ảnh và trace, cập nhật badge CI, ảnh CI xanh, ảnh Trace Viewer và liên kết báo cáo lỗi. Phụ trách review PR của Minh theo phân công. |
+
 ## Cài đặt và chạy kiểm thử
 
 ### Cài đặt trên Windows PowerShell
