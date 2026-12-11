@@ -80,6 +80,19 @@ Các ca dùng giỏ hàng hoặc gửi form liên hệ đăng nhập bằng tài
 | BDD-01 | Tìm kiếm và giỏ hàng | Mua một chiếc từ kết quả tìm kiếm ([feature](tests/bdd/features/cart.feature)) | Đăng nhập với giỏ trống, tìm sản phẩm, mở chi tiết, thêm một chiếc rồi xem giỏ. | `hammer`, Claw Hammer, 1 chiếc | Đúng sản phẩm, số lượng 1, thành tiền bằng đơn giá. |
 | BDD-02 | Tìm kiếm và giỏ hàng | Mua hai chiếc từ kết quả tìm kiếm ([feature](tests/bdd/features/cart.feature)) | Đăng nhập với giỏ trống, tìm sản phẩm, mở chi tiết, thêm hai chiếc rồi xem giỏ. | `hammer`, Claw Hammer, 2 chiếc | Đúng sản phẩm, số lượng 2, thành tiền bằng đơn giá nhân 2. |
 
+### API
+
+| ID | Chức năng | Mô tả | Các bước chính | Dữ liệu | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- |
+| API-01 | Sản phẩm | Kiểm tra cấu trúc phân trang `GET /products` ([products_api](tests/api/test_products_api.py)) | Gửi `GET /products?page=1` và kiểm tra các khóa JSON. | `page=1` | Trả về `200`, đủ khóa phân trang, `0 < len(data) <= per_page`, mỗi sản phẩm có `id`, `name`, `price > 0`. |
+| API-02 | Tìm kiếm | Tìm kiếm theo từ khóa từ JSON ([products_api](tests/api/test_products_api.py)) | Đọc từ khóa từ `data/search_keywords.json` và gửi `GET /products/search`. | `pliers`, `hammer`, `saw`, `wrench` | Trả về `200`, có kết quả và mọi tên sản phẩm đều chứa từ khóa. |
+| API-03 | Bảo mật & lỗi | Kiểm tra lỗi `4xx` khi thiếu quyền hoặc sai đường dẫn ([products_api](tests/api/test_products_api.py)) | Gửi `GET` không kèm token tới `/users/me` và `/products/does-not-exist`. | Không token | Trả về `401` cho `/users/me` và `404` cho `/products/does-not-exist`. |
+| API-04 | Đăng ký | Đăng ký với body rỗng ([users_api](tests/api/test_users_api.py)) | Gửi `POST /users/register` với `{}`. | `{}` | Trả về `422` kèm lỗi cho `email` và `password`. |
+| API-05 | Đăng ký | Từ chối mật khẩu rò rỉ ([users_api](tests/api/test_users_api.py)) | Gửi `POST /users/register` với mật khẩu yếu đã lộ. | `Welcome01!` | Trả về `422` kèm lỗi ở trường `password`. |
+| API-06 | Tài khoản | Lấy thông tin cá nhân bằng token ([users_api](tests/api/test_users_api.py)) | Gửi `GET /users/me` kèm `auth_headers`. | Token của `test_user` | Trả về `200` và `email` khớp với `test_user`. |
+| API-07 | Đăng ký | Không lộ mật khẩu trong phản hồi ([users_api](tests/api/test_users_api.py)) | Gửi `POST /users/register` với thông tin hợp lệ. | Email mới, mật khẩu mạnh | Trả về `201` và không có khóa `password` trong JSON. |
+| API-08 | Giỏ hàng | Tạo giỏ và thêm sản phẩm ([carts_api](tests/api/test_carts_api.py)) | Dùng fixture `new_cart` tạo giỏ, thêm sản phẩm số lượng 2 rồi `GET /carts/{id}`. | Sản phẩm đầu tiên, số lượng 2 | Giỏ lưu đúng 1 mặt hàng với số lượng 2 và `product_id` khớp. |
+
 ## Sử dụng AI
 
 ### Thành viên 1 – Tâm
@@ -103,7 +116,11 @@ Chạy riêng test trên PROD bằng Chromium. Bản nháp đạt `1 passed in 1
 
 ### Thành viên 2 – Minh
 
-_Minh tự bổ sung phần sử dụng AI của mình theo từng sprint._
+| Sprint | Nội dung có AI hỗ trợ | Minh chứng |
+| --- | --- | --- |
+| Sprint 1 | AI hỗ trợ rà soát 4 quy tắc code, kiểm tra 4 ca `smoke` và chạy thử trên môi trường Python 3.12 trước khi Approve PR #1. | [PR #1](https://github.com/tam150105/toolshop-automation-mtd/pull/1) |
+| Sprint 2, nửa đầu | AI hỗ trợ chuyển đổi và chuẩn hóa 12 test API (`APIRequestContext`, `parametrize` đọc từ `data/search_keywords.json`, fixture `new_cart` dùng `auth_headers`), 4 test `page.route` và 1 test tài khoản dùng `logged_in_page`. | [PR #3](https://github.com/tam150105/toolshop-automation-mtd/pull/3) |
+| Sprint 3 | AI hỗ trợ chạy đối chiếu 17 test phần API và route trên môi trường BUGGY, phân loại 4 lỗi nghiệp vụ thật (`BUG-004` đến `BUG-007`) và bổ sung bảng test case API vào README. | Nhánh `docs/tv2-sprint3` |
 
 ### Thành viên 3 – Duy
 
