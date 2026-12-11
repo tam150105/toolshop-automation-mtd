@@ -1,0 +1,27 @@
+$env:BASE_URL="https://practicesoftwaretesting.com"
+$env:API_URL="https://api.practicesoftwaretesting.com"
+.\.venv\Scripts\pytest tests/api tests/ui/test_network.py tests/ui/test_account.py -v --tb=short
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.0, pytest-9.2.0, pluggy-1.7.0
+collected 17 items
+
+tests/api/test_carts_api.py::test_cart_add_product_quantity_two_is_stored PASSED [  5%]
+tests/api/test_products_api.py::test_products_first_page_has_pagination_and_product_shape PASSED [ 11%]
+tests/api/test_products_api.py::test_products_search_returns_only_matching_names[pliers] PASSED [ 17%]
+tests/api/test_products_api.py::test_products_search_returns_only_matching_names[hammer] PASSED [ 23%]
+tests/api/test_products_api.py::test_products_search_returns_only_matching_names[saw] PASSED [ 29%]
+tests/api/test_products_api.py::test_products_search_returns_only_matching_names[wrench] PASSED [ 35%]
+tests/api/test_products_api.py::test_products_or_protected_resource_returns_4xx[/users/me-401] PASSED [ 41%]
+tests/api/test_products_api.py::test_products_or_protected_resource_returns_4xx[/products/does-not-exist-404] PASSED [ 47%]
+tests/api/test_users_api.py::test_users_register_empty_body_returns_422_with_field_errors PASSED [ 52%]
+tests/api/test_users_api.py::test_users_register_leaked_password_is_rejected PASSED [ 58%]
+tests/api/test_users_api.py::test_users_me_with_token_returns_own_profile PASSED [ 64%]
+tests/api/test_users_api.py::test_users_register_response_does_not_expose_password PASSED [ 70%]
+tests/ui/test_network.py::test_home_without_images_still_lists_products[chromium] PASSED [ 76%]
+tests/ui/test_network.py::test_home_with_empty_product_list_shows_no_results[chromium] PASSED [ 82%]
+tests/ui/test_network.py::test_home_when_product_api_fails_page_stays_usable[chromium] PASSED [ 88%]
+tests/ui/test_network.py::test_home_renders_price_from_api_response[chromium] PASSED [ 94%]
+tests/ui/test_account.py::test_account_logged_in_page_shows_user_menu[chromium] PASSED [100%]
+
+============================= 17 passed in 31.42s =============================

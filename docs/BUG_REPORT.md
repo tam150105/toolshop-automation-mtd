@@ -17,6 +17,10 @@ pytest tests/ui/test_catalog.py tests/ui/test_cart.py tests/bdd -v --browser chr
 | BUG-001 | Bộ lọc giá | Sản phẩm đắt hơn giới hạn vẫn xuất hiện | Trung bình |
 | BUG-002 | Giỏ hàng | Thành tiền dòng sản phẩm hiển thị $0.00 | Trung bình |
 | BUG-003 | Điều hướng từ giỏ hàng | Thiếu nút Continue Shopping | Thấp |
+| BUG-004 | Tìm kiếm API | `GET /products/search?q=wrench` trả về sản phẩm không khớp từ khóa | Trung bình |
+| BUG-005 | Đăng ký tài khoản API | Mật khẩu rò rỉ `Welcome01!` vẫn được chấp nhận (`201` thay vì `422`) | Cao |
+| BUG-006 | Đăng ký tài khoản API | Phản hồi `POST /users/register` làm lộ trường `password` | Cao |
+| BUG-007 | Trạng thái danh sách rỗng | Giao diện không hiển thị thông báo `There are no products found.` | Thấp |
 
 ## BUG-001 — Bộ lọc giá vẫn hiển thị sản phẩm vượt giới hạn
 
@@ -68,6 +72,78 @@ pytest tests/ui/test_catalog.py tests/ui/test_cart.py tests/bdd -v --browser chr
 **Test phát hiện.** `tests/ui/test_cart.py::test_cart_continue_shopping_returns_to_product_grid` bấm được nút và xác nhận danh sách sản phẩm xuất hiện trên PROD, nhưng không tìm thấy nút trên BUGGY.
 
 **Bằng chứng.** [Ảnh màn hình giỏ thiếu Continue Shopping](screenshots/BUG-003.png). Trace của ca tiếp tục mua sắm được lưu kèm lượt chạy BUGGY trên máy.
+
+---
+
+## Phần bổ sung của TV2 (API và Route)
+
+Lượt chạy đối chiếu ngày 11/12/2026 trên 17 test của TV2 (`tests/api`, `tests/ui/test_network.py`, `tests/ui/test_account.py`) từ nhánh `docs/tv2-sprint3` (dựa trên `main` ở commit `4a8f6ac`):
+
+```powershell
+# PROD
+$env:BASE_URL="https://practicesoftwaretesting.com"; $env:API_URL="https://api.practicesoftwaretesting.com"
+.\.venv\Scripts\pytest tests/api tests/ui/test_network.py tests/ui/test_account.py -v --tb=short
+
+# BUGGY (chạy riêng trên máy, chưa đặt ROUTE_PREFIX=/#)
+$env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="https://api-with-bugs.practicesoftwaretesting.com"
+.\.venv\Scripts\pytest tests/api tests/ui/test_network.py tests/ui/test_account.py -v --tb=short
+```
+
+- **PROD:** **17 passed** ([Log PROD](logs/tv2-prod-17.log)).
+- **BUGGY (lượt chạy riêng trên máy):** **11 passed, 4 failed, 2 errors** ([Log BUGGY](logs/tv2-buggy-17.log)).
+- **Phân loại 2 ca `ERROR` ở lượt chạy riêng:** `test_cart_add_product_quantity_two_is_stored` gặp `404 Not Found` tại `POST /carts` do khác biệt API giữa hai phiên bản; `test_account_logged_in_page_shows_user_menu` gặp timeout ở `auth_state` do lượt chạy riêng trên máy chưa truyền `ROUTE_PREFIX=/#` (trên CI với cấu hình đầy đủ, lỗi này thể hiện thành `FAILED` nếu route khác). Cả hai không tính là lỗi nghiệp vụ.
+
+### BUG-004 — Tìm kiếm API với từ khóa `wrench` trả về sản phẩm không khớp
+
+1. Gửi `GET /products/search?q=wrench` tới API Toolshop BUGGY.
+2. Kiểm tra danh sách tên sản phẩm trong `data`.
+
+**Mong đợi.** Mọi sản phẩm trả về đều có tên chứa từ khóa `wrench`.
+
+**Thực tế trên BUGGY.** API trả về cả các sản phẩm không chứa `wrench` như `Angled Spanner`, `Phillips Screwdriver`, `Circular Saw`.
+
+**Test phát hiện.** `tests/api/test_products_api.py::test_products_search_returns_only_matching_names[wrench]` xanh trên PROD và đỏ trên BUGGY.
+
+**Bằng chứng.** [Log BUG-004](logs/tv2-buggy-17.log#L33-L34) ghi nhận `GET /products/search?q=wrench` trả về `['Adjustable Wrench', 'Angled Spanner', 'Phillips Screwdriver', 'Circular Saw']` (3 sản phẩm không chứa `wrench`).
+
+### BUG-005 — Đăng ký tài khoản với mật khẩu rò rỉ vẫn thành công
+
+1. Gửi `POST /users/register` tới API Toolshop BUGGY với email hợp lệ và mật khẩu `Welcome01!`.
+2. Kiểm tra mã trạng thái phản hồi.
+
+**Mong đợi.** API từ chối với mã `422` và thông báo lỗi ở trường `password`.
+
+**Thực tế trên BUGGY.** API trả về `201 Created` và tạo tài khoản thành công với mật khẩu rò rỉ.
+
+**Test phát hiện.** `tests/api/test_users_api.py::test_users_register_leaked_password_is_rejected` xanh trên PROD và đỏ trên BUGGY.
+
+**Bằng chứng.** [Log BUG-005](logs/tv2-buggy-17.log#L35-L36) ghi nhận `POST /users/register` với mật khẩu `Welcome01!` trả về `201 Created` thay vì `422` (đã ẩn thông tin email và id).
+
+### BUG-006 — Phản hồi đăng ký tài khoản làm lộ mật khẩu
+
+1. Gửi `POST /users/register` hợp lệ tới API Toolshop BUGGY.
+2. Kiểm tra các khóa trong JSON phản hồi.
+
+**Mong đợi.** JSON phản hồi không chứa trường `password`.
+
+**Thực tế trên BUGGY.** JSON phản hồi trả về cả trường `password` của người dùng vừa đăng ký.
+
+**Test phát hiện.** `tests/api/test_users_api.py::test_users_register_response_does_not_expose_password` xanh trên PROD và đỏ trên BUGGY.
+
+**Bằng chứng.** [Log BUG-006](logs/tv2-buggy-17.log#L37-L38) ghi nhận JSON phản hồi của `POST /users/register` chứa khóa `"password"` (email, id và password đã được che).
+
+### BUG-007 — Giao diện không hiện thông báo khi danh sách sản phẩm rỗng
+
+1. Dùng `page.route` giả lập API danh mục sản phẩm trả về danh sách rỗng (`EMPTY_PAGE`).
+2. Mở trang chủ Toolshop BUGGY và kiểm tra thông báo không có kết quả.
+
+**Mong đợi.** Hiển thị thông báo `There are no products found.` và 0 thẻ sản phẩm.
+
+**Thực tế trên BUGGY.** Không tìm thấy phần tử `data-test="no-results"` trên giao diện.
+
+**Test phát hiện.** `tests/ui/test_network.py::test_home_with_empty_product_list_shows_no_results` xanh trên PROD và đỏ trên BUGGY.
+
+**Bằng chứng.** [Log BUG-007](logs/tv2-buggy-17.log#L39-L41) — cả PROD và BUGGY đều dùng cùng phản hồi giả lập `EMPTY_PAGE` qua `page.route()`. Trên PROD hiển thị `There are no products found.`, còn trên BUGGY log Playwright ghi nhận `get_by_test_id("no-results")` không xuất hiện sau 15000ms.
 
 ## Artifact CI & đối chiếu trace trên `main` (TV3)
 

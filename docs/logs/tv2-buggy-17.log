@@ -1,0 +1,44 @@
+$env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"
+$env:API_URL="https://api-with-bugs.practicesoftwaretesting.com"
+.\.venv\Scripts\pytest tests/api tests/ui/test_network.py tests/ui/test_account.py -v --tb=short
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.0, pytest-9.2.0, pluggy-1.7.0
+collected 17 items
+
+tests/api/test_carts_api.py::test_cart_add_product_quantity_two_is_stored ERROR [  5%]
+tests/api/test_products_api.py::test_products_first_page_has_pagination_and_product_shape PASSED [ 11%]
+tests/api/test_products_api.py::test_products_search_returns_only_matching_names[pliers] PASSED [ 17%]
+tests/api/test_products_api.py::test_products_search_returns_only_matching_names[hammer] PASSED [ 23%]
+tests/api/test_products_api.py::test_products_search_returns_only_matching_names[saw] PASSED [ 29%]
+tests/api/test_products_api.py::test_products_search_returns_only_matching_names[wrench] FAILED [ 35%]
+tests/api/test_products_api.py::test_products_or_protected_resource_returns_4xx[/users/me-401] PASSED [ 41%]
+tests/api/test_products_api.py::test_products_or_protected_resource_returns_4xx[/products/does-not-exist-404] PASSED [ 47%]
+tests/api/test_users_api.py::test_users_register_empty_body_returns_422_with_field_errors PASSED [ 52%]
+tests/api/test_users_api.py::test_users_register_leaked_password_is_rejected FAILED [ 58%]
+tests/api/test_users_api.py::test_users_me_with_token_returns_own_profile PASSED [ 64%]
+tests/api/test_users_api.py::test_users_register_response_does_not_expose_password FAILED [ 70%]
+tests/ui/test_network.py::test_home_without_images_still_lists_products[chromium] PASSED [ 76%]
+tests/ui/test_network.py::test_home_with_empty_product_list_shows_no_results[chromium] FAILED [ 82%]
+tests/ui/test_network.py::test_home_when_product_api_fails_page_stays_usable[chromium] PASSED [ 88%]
+tests/ui/test_network.py::test_home_renders_price_from_api_response[chromium] PASSED [ 94%]
+tests/ui/test_account.py::test_account_logged_in_page_shows_user_menu[chromium] ERROR [100%]
+
+=================================== ERRORS ====================================
+_______ ERROR at setup of test_cart_add_product_quantity_two_is_stored ________
+E   AssertionError: {"message":"Resource not found"} (404 == 201 on POST /carts)
+___ ERROR at setup of test_account_logged_in_page_shows_user_menu[chromium] ___
+E   TimeoutError: Locator.fill: Timeout 30000ms exceeded waiting for get_by_test_id("email")
+
+================================== FAILURES ===================================
+__________ test_products_search_returns_only_matching_names[wrench] ___________
+E   AssertionError: ['Adjustable Wrench', 'Angled Spanner', 'Phillips Screwdriver', 'Circular Saw']
+_______________ test_users_register_leaked_password_is_rejected _______________
+E   AssertionError: {"first_name":"QA","last_name":"Bot","email":"<masked>","id":"<masked>"} (201 == 422)
+___________ test_users_register_response_does_not_expose_password _____________
+E   AssertionError: assert 'password' not in {'first_name': 'QA', 'last_name': 'Bot', 'email': '<masked>', 'password': '<masked>', 'id': '<masked>'}
+________ test_home_with_empty_product_list_shows_no_results[chromium] _________
+E   AssertionError: Locator expected to have text 'There are no products found.'
+E   Actual value: None (waiting for get_by_test_id("no-results") timed out 15000ms)
+
+============== 4 failed, 11 passed, 2 errors in 67.65s (0:01:07) ==============
