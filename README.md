@@ -93,6 +93,8 @@ Các ca dùng giỏ hàng hoặc gửi form liên hệ đăng nhập bằng tài
 | API-07 | Đăng ký | Không lộ mật khẩu trong phản hồi ([users_api](tests/api/test_users_api.py)) | Gửi `POST /users/register` với thông tin hợp lệ. | Email mới, mật khẩu mạnh | Trả về `201` và không có khóa `password` trong JSON. |
 | API-08 | Giỏ hàng | Tạo giỏ và thêm sản phẩm ([carts_api](tests/api/test_carts_api.py)) | Dùng fixture `new_cart` tạo giỏ, thêm sản phẩm số lượng 2 rồi `GET /carts/{id}`. | Sản phẩm đầu tiên, số lượng 2 | Giỏ lưu đúng 1 mặt hàng với số lượng 2 và `product_id` khớp. |
 
+*(Các ca `page.route()` trong `tests/ui/test_network.py` gồm chặn tài nguyên ảnh và giả lập phản hồi được liệt kê ở `UI-14` đến `UI-17` trong bảng UI phía trên.)*
+
 ## Sử dụng AI
 
 ### Thành viên 1 – Tâm
