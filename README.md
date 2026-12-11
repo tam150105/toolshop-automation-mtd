@@ -2,6 +2,84 @@
 
 [![CI](https://github.com/tam150105/toolshop-automation-mtd/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tam150105/toolshop-automation-mtd/actions/workflows/ci.yml)
 
+## Cài đặt và chạy kiểm thử
+
+### Cài đặt trên Windows PowerShell
+
+Cần Git và Python 3.12. Chạy các lệnh sau để tải repo, tạo môi trường riêng, cài thư viện và tải Chromium.
+
+```powershell
+git clone https://github.com/tam150105/toolshop-automation-mtd.git
+Set-Location toolshop-automation-mtd
+py -3.12 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+& .\.venv\Scripts\python.exe -m playwright install chromium
+Copy-Item .env.example .env
+```
+
+Chỉ chép `.env.example` khi chưa có `.env`. Các lệnh bên dưới chạy từ thư mục gốc repo và dùng Python trong `.venv`. Giữ `.env` trên máy.
+
+### PROD
+
+Dùng một cửa sổ PowerShell riêng cho PROD. Lệnh đầu chạy các ca smoke, lệnh sau chạy toàn bộ test API, UI và BDD.
+
+```powershell
+$env:BASE_URL = 'https://practicesoftwaretesting.com'
+$env:API_URL = 'https://api.practicesoftwaretesting.com'
+$env:ROUTE_PREFIX = ''
+
+& .\.venv\Scripts\python.exe -m pytest -m smoke --browser chromium
+& .\.venv\Scripts\python.exe -m pytest --browser chromium
+```
+
+### BUGGY
+
+Mở cửa sổ PowerShell khác tại thư mục gốc repo. Dùng cùng bộ test và đổi cấu hình sang bản BUGGY. Tùy chọn `--output` đặt ảnh và trace của hai lần chạy vào hai thư mục riêng để dễ đối chiếu.
+
+```powershell
+$env:BASE_URL = 'https://with-bugs.practicesoftwaretesting.com'
+$env:API_URL = 'https://api-with-bugs.practicesoftwaretesting.com'
+$env:ROUTE_PREFIX = '/#'
+
+& .\.venv\Scripts\python.exe -m pytest -m smoke --browser chromium --tracing retain-on-failure --screenshot only-on-failure --output test-results/buggy-smoke
+& .\.venv\Scripts\python.exe -m pytest --browser chromium --tracing retain-on-failure --screenshot only-on-failure --output test-results/buggy-full
+```
+
+Trên BUGGY, đối chiếu các ca đỏ với lần chạy PROD và xem ảnh hoặc mở `trace.zip` trong Playwright Trace Viewer. Phân biệt lỗi nghiệp vụ với khác biệt dữ liệu, môi trường và lỗi thiết lập test.
+
+## Bảng test case UI và BDD
+
+Các ca dùng giỏ hàng hoặc gửi form liên hệ đăng nhập bằng tài khoản kiểm thử riêng. Mỗi dòng `Examples` của BDD tương ứng một lượt chạy.
+
+### UI
+
+| ID | Chức năng | Mô tả | Các bước chính | Dữ liệu | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- |
+| UI-01 | Tìm kiếm | Tìm theo từ khóa ([smoke](tests/ui/test_smoke.py)) | Mở trang chủ và tìm sản phẩm. | `pliers` | Có kết quả và mọi tên sản phẩm đều chứa `pliers`. |
+| UI-02 | Chi tiết sản phẩm | Thêm số lượng đã chọn vào giỏ ([smoke](tests/ui/test_smoke.py)) | Mở sản phẩm, chọn số lượng rồi thêm vào giỏ. | Claw Hammer, 3 chiếc | Số trên biểu tượng giỏ là 3. |
+| UI-03 | Xác thực | Đăng nhập sai ([smoke](tests/ui/test_smoke.py)) | Nhập thông tin đăng nhập rồi gửi form. | Email không tồn tại và mật khẩu sai | Hiện “Invalid email or password” và giữ trang đăng nhập. |
+| UI-04 | Liên hệ | Gửi form trống ([smoke](tests/ui/test_smoke.py)) | Mở Contact và bấm Send với form trống. | Form trống | Hiện thông báo bắt buộc nhập chủ đề và nội dung. |
+| UI-05 | Danh mục | Sắp xếp theo giá ([catalog](tests/ui/test_catalog.py)) | Lần lượt chọn sắp xếp tăng và giảm. Đọc giá theo thứ tự hiển thị. | Tăng dần và giảm dần | Mỗi lượt hiển thị giá theo chiều đã chọn và có ít nhất hai mức giá khác nhau. |
+| UI-06 | Bộ lọc | Lọc theo khoảng giá ([catalog](tests/ui/test_catalog.py)) | Đọc giá ban đầu, kéo đầu trên của thanh trượt xuống rồi đọc danh sách mới. | Giới hạn nằm giữa giá thấp nhất và cao nhất đang hiển thị | Sản phẩm được chọn ở trên giới hạn biến mất. Danh sách còn kết quả và mọi giá hiển thị đều trong giới hạn. |
+| UI-07 | Chi tiết sản phẩm | Đối chiếu với thẻ danh mục ([catalog](tests/ui/test_catalog.py)) | Đọc tên và giá trên thẻ đầu tiên rồi mở chi tiết. | Sản phẩm đầu tiên trong danh mục | Tên và giá trên trang chi tiết khớp với thẻ đã chọn. |
+| UI-08 | Giỏ hàng | Tính thành tiền khi thêm nhiều chiếc ([cart](tests/ui/test_cart.py)) | Chọn sản phẩm có thể mua, thêm hai chiếc và mở giỏ. | 2 chiếc | Giỏ hiển thị đúng sản phẩm, số lượng 2 và thành tiền bằng đơn giá nhân 2. |
+| UI-09 | Giỏ hàng | Tiếp tục mua sắm ([cart](tests/ui/test_cart.py)) | Thêm một sản phẩm, mở giỏ và bấm Continue Shopping. | 1 chiếc | Danh mục sản phẩm xuất hiện lại. |
+| UI-10 | Giỏ hàng | Tính lại thành tiền sau khi sửa số lượng ([cart](tests/ui/test_cart.py)) | Thêm một chiếc, mở giỏ và kiểm tra thành tiền. Đổi số lượng ngay trong giỏ rồi rời ô nhập. | Từ 1 lên 2 chiếc | Số lượng hiển thị là 2 và thành tiền đổi từ đơn giá thành đơn giá nhân 2. |
+| UI-11 | Tài khoản | Mở trang tài khoản với phiên đã lưu ([account](tests/ui/test_account.py)) | Dùng `logged_in_page` để mở trang tài khoản. | Phiên đăng nhập của tài khoản QA Bot | Hiện “My account” và menu người dùng có tên QA Bot. |
+| UI-12 | Liên hệ | Gửi form với tệp đính kèm rỗng ([contact và tab mới](tests/ui/test_duy_sprint2.py)) | Mở Contact khi đã đăng nhập, điền chủ đề và nội dung, đính kèm tệp rồi gửi. | Tệp rỗng 0 byte | Hiện thông báo xác nhận gửi thành công. |
+| UI-13 | Điều hướng | Mở GitHub ở tab mới ([contact và tab mới](tests/ui/test_duy_sprint2.py)) | Bấm liên kết GitHub ở chân trang và bắt tab vừa mở. | Liên kết GitHub ở chân trang | Một tab mới mở với URL bắt đầu bằng `https://github.com/`. |
+| UI-14 | Mạng | Hiển thị danh mục khi ảnh bị chặn ([network](tests/ui/test_network.py)) | Chặn request ảnh rồi mở trang chủ. | Request hình ảnh | Có ít nhất một request ảnh bị chặn và tên sản phẩm vẫn hiển thị. |
+| UI-15 | Danh mục | Hiển thị trạng thái danh sách rỗng ([network](tests/ui/test_network.py)) | Giả lập phản hồi danh mục rỗng rồi mở trang chủ. | Danh sách sản phẩm rỗng | Không có thẻ sản phẩm và hiện “There are no products found.” |
+| UI-16 | Danh mục | Giữ ô tìm kiếm hoạt động khi API lỗi ([network](tests/ui/test_network.py)) | Giả lập API danh mục trả lỗi rồi mở trang chủ. | HTTP 500 | Ô tìm kiếm vẫn nhập được và không có thẻ sản phẩm. |
+| UI-17 | Danh mục | Hiển thị giá từ phản hồi API ([network](tests/ui/test_network.py)) | Chặn phản hồi danh mục, thay giá món đầu tiên rồi xem giá trên giao diện. | Giá giả lập $999.99 | Giá đầu tiên hiển thị là $999.99. |
+
+### BDD
+
+| ID | Chức năng | Mô tả | Các bước chính | Dữ liệu | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- |
+| BDD-01 | Tìm kiếm và giỏ hàng | Mua một chiếc từ kết quả tìm kiếm ([feature](tests/bdd/features/cart.feature)) | Đăng nhập với giỏ trống, tìm sản phẩm, mở chi tiết, thêm một chiếc rồi xem giỏ. | `hammer`, Claw Hammer, 1 chiếc | Đúng sản phẩm, số lượng 1, thành tiền bằng đơn giá. |
+| BDD-02 | Tìm kiếm và giỏ hàng | Mua hai chiếc từ kết quả tìm kiếm ([feature](tests/bdd/features/cart.feature)) | Đăng nhập với giỏ trống, tìm sản phẩm, mở chi tiết, thêm hai chiếc rồi xem giỏ. | `hammer`, Claw Hammer, 2 chiếc | Đúng sản phẩm, số lượng 2, thành tiền bằng đơn giá nhân 2. |
+
 ## Sử dụng AI
 
 ### Thành viên 1 – Tâm
