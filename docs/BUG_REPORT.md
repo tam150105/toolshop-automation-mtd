@@ -89,8 +89,8 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 .\.venv\Scripts\pytest tests/api tests/ui/test_network.py tests/ui/test_account.py -v --tb=short
 ```
 
-- **PROD:** **17 passed**.
-- **BUGGY (lượt chạy riêng trên máy):** **11 passed, 4 failed, 2 errors**.
+- **PROD:** **17 passed** ([Log PROD](logs/tv2-prod-17.log)).
+- **BUGGY (lượt chạy riêng trên máy):** **11 passed, 4 failed, 2 errors** ([Log BUGGY](logs/tv2-buggy-17.log)).
 - **Phân loại 2 ca `ERROR` ở lượt chạy riêng:** `test_cart_add_product_quantity_two_is_stored` gặp `404 Not Found` tại `POST /carts` do khác biệt API giữa hai phiên bản; `test_account_logged_in_page_shows_user_menu` gặp timeout ở `auth_state` do lượt chạy riêng trên máy chưa truyền `ROUTE_PREFIX=/#` (trên CI với cấu hình đầy đủ, lỗi này thể hiện thành `FAILED` nếu route khác). Cả hai không tính là lỗi nghiệp vụ.
 
 ### BUG-004 — Tìm kiếm API với từ khóa `wrench` trả về sản phẩm không khớp
@@ -104,7 +104,7 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 
 **Test phát hiện.** `tests/api/test_products_api.py::test_products_search_returns_only_matching_names[wrench]` xanh trên PROD và đỏ trên BUGGY.
 
-**Bằng chứng.** Log lượt chạy BUGGY ghi nhận `GET /products/search?q=wrench` trả về `['Adjustable Wrench', 'Angled Spanner', 'Phillips Screwdriver', 'Circular Saw']` (3 sản phẩm không chứa `wrench`).
+**Bằng chứng.** [Log BUG-004](logs/tv2-buggy-17.log#L33-L34) ghi nhận `GET /products/search?q=wrench` trả về `['Adjustable Wrench', 'Angled Spanner', 'Phillips Screwdriver', 'Circular Saw']` (3 sản phẩm không chứa `wrench`).
 
 ### BUG-005 — Đăng ký tài khoản với mật khẩu rò rỉ vẫn thành công
 
@@ -117,7 +117,7 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 
 **Test phát hiện.** `tests/api/test_users_api.py::test_users_register_leaked_password_is_rejected` xanh trên PROD và đỏ trên BUGGY.
 
-**Bằng chứng.** Log lượt chạy BUGGY ghi nhận `POST /users/register` với mật khẩu `Welcome01!` trả về `201 Created` thay vì `422` (đã ẩn thông tin email kiểm thử ngẫu nhiên).
+**Bằng chứng.** [Log BUG-005](logs/tv2-buggy-17.log#L35-L36) ghi nhận `POST /users/register` với mật khẩu `Welcome01!` trả về `201 Created` thay vì `422` (đã ẩn thông tin email và id).
 
 ### BUG-006 — Phản hồi đăng ký tài khoản làm lộ mật khẩu
 
@@ -130,7 +130,7 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 
 **Test phát hiện.** `tests/api/test_users_api.py::test_users_register_response_does_not_expose_password` xanh trên PROD và đỏ trên BUGGY.
 
-**Bằng chứng.** Log lượt chạy BUGGY ghi nhận JSON phản hồi của `POST /users/register` chứa khóa `"password"` (giá trị mật khẩu đã được che khi báo cáo).
+**Bằng chứng.** [Log BUG-006](logs/tv2-buggy-17.log#L37-L38) ghi nhận JSON phản hồi của `POST /users/register` chứa khóa `"password"` (email, id và password đã được che).
 
 ### BUG-007 — Giao diện không hiện thông báo khi danh sách sản phẩm rỗng
 
@@ -143,7 +143,7 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 
 **Test phát hiện.** `tests/ui/test_network.py::test_home_with_empty_product_list_shows_no_results` xanh trên PROD và đỏ trên BUGGY.
 
-**Bằng chứng.** Cả hai môi trường PROD và BUGGY đều dùng cùng phản hồi giả lập `EMPTY_PAGE` qua `page.route()`. Trên PROD hiển thị `There are no products found.`, còn trên BUGGY log Playwright ghi nhận `get_by_test_id("no-results")` không xuất hiện sau 15000ms.
+**Bằng chứng.** [Log BUG-007](logs/tv2-buggy-17.log#L39-L41) — cả PROD và BUGGY đều dùng cùng phản hồi giả lập `EMPTY_PAGE` qua `page.route()`. Trên PROD hiển thị `There are no products found.`, còn trên BUGGY log Playwright ghi nhận `get_by_test_id("no-results")` không xuất hiện sau 15000ms.
 
 ## Artifact CI & đối chiếu trace trên `main` (TV3)
 
