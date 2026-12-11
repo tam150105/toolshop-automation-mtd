@@ -75,10 +75,8 @@ def test_cart_change_quantity_recalculates_line_total(isolated_cart_page, api):
     expect(cart.quantities.first).to_have_value(str(initial_quantity))
     expect(cart.line_prices).to_have_text([f"${unit_price:,.2f}"])
 
-    quantity_input = cart.quantities.first
-    quantity_input.fill(str(updated_quantity))
-    quantity_input.press("Tab")
+    cart.change_first_item_quantity(updated_quantity)
 
-    expect(quantity_input).to_have_value(str(updated_quantity))
+    expect(cart.quantities.first).to_have_value(str(updated_quantity))
     expected_total = unit_price * updated_quantity
     expect(cart.line_prices).to_have_text([f"${expected_total:,.2f}"])
