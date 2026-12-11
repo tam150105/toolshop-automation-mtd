@@ -16,3 +16,6 @@ TV1 có thể bắt đầu đọc các ca sắp xếp giá và mở chi tiết s
 ![Trace Viewer](docs/screenshots/trace-viewer.png)
 
 Trong nửa sau Sprint 2, AI hỗ trợ viết kịch bản Gherkin trong `tests/bdd/features/cart.feature` và các step definition trong `tests/bdd/test_cart_bdd.py`. Kịch bản dùng lại Page Object và fixture `isolated_cart_page` của nhóm để tìm sản phẩm, thêm 1 hoặc 2 chiếc vào giỏ, rồi kiểm tra số lượng và thành tiền. AI cũng hỗ trợ bổ sung docstring cho test BDD.
+
+### Lượt chạy CI xanh cả 3 trình duyệt trên `main`
+![CI Green](docs/screenshots/ci-green.png)
