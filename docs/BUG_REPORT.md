@@ -31,7 +31,7 @@ pytest tests/ui/test_catalog.py tests/ui/test_cart.py tests/bdd -v --browser chr
 
 **Test phát hiện.** `tests/ui/test_catalog.py::test_product_list_price_slider_excludes_products_over_limit` xanh trên PROD và đỏ trên BUGGY tại phép kiểm tra số thẻ của sản phẩm vượt giá tối đa.
 
-**Bằng chứng.** [Ảnh màn hình với giới hạn $29]("screenshots\Bug-001.png"). Giá sản phẩm và truy vấn lọc được đối chiếu trong `trace.zip` của ca thanh trượt ở lượt chạy BUGGY trên máy.
+**Bằng chứng.** [Ảnh màn hình với giới hạn $29](screenshots/BUG-001.png). Giá sản phẩm và truy vấn lọc được đối chiếu trong `trace.zip` của ca thanh trượt ở lượt chạy BUGGY trên máy.
 
 ## BUG-002 — Thành tiền dòng sản phẩm hiển thị $0.00
 
@@ -52,7 +52,7 @@ pytest tests/ui/test_catalog.py tests/ui/test_cart.py tests/bdd -v --browser chr
 | `tests/bdd/test_cart_bdd.py::test_cart_add_searched_product_shows_quantity_and_line_total` | 1 Claw Hammer | $11.48 | $0.00 |
 | Cùng test BDD ở trên, dòng `Examples` thứ hai | 2 Claw Hammer | $22.96 | $0.00 |
 
-**Bằng chứng.** [Ảnh giỏ hàng với 2 Combination Pliers]("screenshots\Bug-002.png") cho thấy số lượng, đơn giá, thành tiền dòng và tổng giỏ trong cùng màn hình. Các trace giỏ hàng và BDD được lưu kèm lượt chạy BUGGY trên máy.
+**Bằng chứng.** [Ảnh giỏ hàng với 2 Combination Pliers](screenshots/BUG-002.png) cho thấy số lượng, đơn giá, thành tiền dòng và tổng giỏ trong cùng màn hình. Các trace giỏ hàng và BDD được lưu kèm lượt chạy BUGGY trên máy.
 
 ## BUG-003 — Giỏ hàng thiếu nút Continue Shopping
 
@@ -67,4 +67,4 @@ pytest tests/ui/test_catalog.py tests/ui/test_cart.py tests/bdd -v --browser chr
 
 **Test phát hiện.** `tests/ui/test_cart.py::test_cart_continue_shopping_returns_to_product_grid` bấm được nút và xác nhận danh sách sản phẩm xuất hiện trên PROD, nhưng không tìm thấy nút trên BUGGY.
 
-**Bằng chứng.** [Ảnh màn hình giỏ thiếu Continue Shopping]("screenshots\Bug-003.png"). Trace của ca tiếp tục mua sắm được lưu kèm lượt chạy BUGGY trên máy.
+**Bằng chứng.** [Ảnh màn hình giỏ thiếu Continue Shopping](screenshots/BUG-003.png). Trace của ca tiếp tục mua sắm được lưu kèm lượt chạy BUGGY trên máy.
