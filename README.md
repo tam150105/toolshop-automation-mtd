@@ -107,8 +107,6 @@ _Minh tự bổ sung phần sử dụng AI của mình theo từng sprint._
 
 ### Thành viên 3 – Duy
 
-### Thành viên 3 – Duy
-
 | Sprint | Nội dung có AI hỗ trợ | Đã kiểm tra và chỉnh sửa |
 | --- | --- | --- |
 | Sprint 2 | AI hỗ trợ phác thảo test UI cho luồng Contact gửi tệp đính kèm rỗng và mở liên kết GitHub ở tab mới (`tests/ui/test_duy_sprint2.py`). | Đã rà lại selector, cách bắt tab mới và assertion trên PROD/BUGGY; tinh chỉnh các bước chờ/kiểm tra để chạy ổn định và đúng quy ước của nhóm. |
