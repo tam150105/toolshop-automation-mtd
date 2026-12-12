@@ -106,6 +106,9 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 
 **Bằng chứng.** [Log BUG-004](logs/tv2-buggy-17.log#L33-L34) ghi nhận `GET /products/search?q=wrench` trả về `['Adjustable Wrench', 'Angled Spanner', 'Phillips Screwdriver', 'Circular Saw']` (3 sản phẩm không chứa `wrench`).
 
+- [Ảnh kết quả BUG-004](screenshots/BUG-004.png) từ `report-buggy.html`.
+- [Artifact chứa trace BUG-004](https://github.com/tam150105/toolshop-automation-mtd/actions/runs/48813217206/artifacts/16535599378). Đường dẫn trong artifact là `test-results/tests-api-test-products-api-py-test-products-search-returns-only-matching-names-wrench/trace.zip`.
+
 ### BUG-005 — Đăng ký tài khoản với mật khẩu rò rỉ vẫn thành công
 
 1. Gửi `POST /users/register` tới API Toolshop BUGGY với email hợp lệ và mật khẩu `Welcome01!`.
@@ -118,6 +121,9 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 **Test phát hiện.** `tests/api/test_users_api.py::test_users_register_leaked_password_is_rejected` xanh trên PROD và đỏ trên BUGGY.
 
 **Bằng chứng.** [Log BUG-005](logs/tv2-buggy-17.log#L35-L36) ghi nhận `POST /users/register` với mật khẩu `Welcome01!` trả về `201 Created` thay vì `422` (đã ẩn thông tin email và id).
+
+- [Ảnh kết quả BUG-005](screenshots/BUG-005.png) từ `report-buggy.html`.
+- [Artifact chứa trace BUG-005](https://github.com/tam150105/toolshop-automation-mtd/actions/runs/48813217206/artifacts/16535599378). Đường dẫn trong artifact là `test-results/tests-api-test-users-api-py-test-users-register-leaked-password-is-rejected/trace.zip`.
 
 ### BUG-006 — Phản hồi đăng ký tài khoản làm lộ mật khẩu
 
@@ -132,6 +138,9 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 
 **Bằng chứng.** [Log BUG-006](logs/tv2-buggy-17.log#L37-L38) ghi nhận JSON phản hồi của `POST /users/register` chứa khóa `"password"` (email, id và password đã được che).
 
+- [Ảnh kết quả BUG-006](screenshots/BUG-006.png) từ `report-buggy.html`.
+- [Artifact chứa trace BUG-006](https://github.com/tam150105/toolshop-automation-mtd/actions/runs/48813217206/artifacts/16535599378). Đường dẫn trong artifact là `test-results/tests-api-test-users-api-py-test-users-register-response-does-not-expose-password/trace.zip`.
+
 ### BUG-007 — Giao diện không hiện thông báo khi danh sách sản phẩm rỗng
 
 1. Dùng `page.route` giả lập API danh mục sản phẩm trả về danh sách rỗng (`EMPTY_PAGE`).
@@ -143,8 +152,14 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 
 **Test phát hiện.** `tests/ui/test_network.py::test_home_with_empty_product_list_shows_no_results` xanh trên PROD và đỏ trên BUGGY.
 
-**Bằng chứng.** [Log BUG-007](logs/tv2-buggy-17.log#L39-L41) — cả PROD và BUGGY đều dùng cùng phản hồi giả lập `EMPTY_PAGE` qua `page.route()`. Trên PROD hiển thị `There are no products found.`, còn trên BUGGY log Playwright ghi nhận `get_by_test_id("no-results")` không xuất hiện sau 15000ms.
+**Bằng chứng.** [Log BUG-007](logs/tv2-buggy-17.log#L39-L41) và [Ảnh màn hình BUG-007](screenshots/BUG-007.png) — cả PROD và BUGGY đều dùng cùng phản hồi giả lập `EMPTY_PAGE` qua `page.route()`. Trên PROD hiển thị `There are no products found.`, còn trên BUGGY log Playwright ghi nhận `get_by_test_id("no-results")` không xuất hiện sau `15000ms`; trace chi tiết nằm trong `trace.zip` của ca `test_home_with_empty_product_list_shows_no_results` thuộc artifact `report-buggy` (lượt CI trên `main` `aa09f9b`).
 
 ## Artifact CI & đối chiếu trace trên `main` (TV3)
 
 - [Artifact `report-buggy` của lượt CI trên `main` (`aa09f9b`)](https://github.com/tam150105/toolshop-automation-mtd/actions/runs/48788582507/artifacts/16524103267) — tải báo cáo CI và `trace.zip` để đối chiếu chi tiết các ca lỗi (3 job PROD trên `aa09f9b` đều 32 passed).
+
+## Không tính
+
+- `test_cart_add_product_quantity_two_is_stored` (`ERROR` ở lượt chạy riêng trên máy): gặp `404 Not Found` tại `POST /carts` do khác biệt endpoint/luồng API giữa hai phiên bản, không phải lỗi nghiệp vụ.
+- `test_account_logged_in_page_shows_user_menu` (`ERROR` / lệch route khi thiếu cấu hình): ở lượt chạy riêng chưa đặt `ROUTE_PREFIX=/#` bị timeout ở `auth_state` do cấu hình môi trường/route, không tính là lỗi nghiệp vụ.
+- Các ca `FAILED` trùng lỗi đã ghi nhận ở trên (như các lượt chạy lặp lại cùng một lỗi hiển thị thành tiền dòng sản phẩm hoặc cùng một lỗi API/giao diện đã có mã `BUG-001`–`BUG-007`): gộp/quy về mã lỗi gốc thay vì tính thêm lỗi mới.
