@@ -51,5 +51,5 @@ def test_product_detail_open_from_catalog_shows_matching_name_and_price(page):
     name, listed_price = home.listed_product(0)
 
     product = home.open_product(name)
-    expect(product.name).to_contain_text(name)
+    expect(product.name).to_have_text(name)
     assert product.price() == pytest.approx(listed_price)

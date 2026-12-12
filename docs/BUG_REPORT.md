@@ -15,7 +15,7 @@ pytest tests/ui/test_catalog.py tests/ui/test_cart.py tests/bdd -v --browser chr
 | Mã | Chức năng | Lỗi | Mức độ đề xuất |
 | --- | --- | --- | --- |
 | BUG-001 | Bộ lọc giá | Sản phẩm đắt hơn giới hạn vẫn xuất hiện | Trung bình |
-| BUG-002 | Giỏ hàng | Thành tiền dòng sản phẩm hiển thị $0.00 | Trung bình |
+| BUG-002 | Giỏ hàng | Thành tiền dòng sản phẩm hiển thị bằng 0 | Trung bình |
 | BUG-003 | Điều hướng từ giỏ hàng | Thiếu nút Continue Shopping | Thấp |
 | BUG-004 | Tìm kiếm API | `GET /products/search?q=wrench` trả về sản phẩm không khớp từ khóa | Trung bình |
 | BUG-005 | Đăng ký tài khoản API | Mật khẩu rò rỉ `Welcome01!` vẫn được chấp nhận (`201` thay vì `422`) | Cao |
@@ -37,7 +37,7 @@ pytest tests/ui/test_catalog.py tests/ui/test_cart.py tests/bdd -v --browser chr
 
 **Bằng chứng.** [Ảnh màn hình với giới hạn $29](screenshots/BUG-001.png). Giá sản phẩm và truy vấn lọc được đối chiếu trong `trace.zip` của ca thanh trượt ở lượt chạy BUGGY trên máy.
 
-## BUG-002 — Thành tiền dòng sản phẩm hiển thị $0.00
+## BUG-002 — Thành tiền dòng sản phẩm hiển thị bằng 0
 
 1. Trên Toolshop BUGGY, đăng nhập bằng tài khoản kiểm thử riêng có giỏ trống.
 2. Mở **Combination Pliers** với đơn giá **$14.15**.
@@ -46,13 +46,13 @@ pytest tests/ui/test_catalog.py tests/ui/test_cart.py tests/bdd -v --browser chr
 
 **Mong đợi.** Dòng Combination Pliers hiển thị thành tiền **$28.30**.
 
-**Thực tế trên BUGGY.** Số lượng vẫn là **2**, đơn giá **$14.15** và tổng giỏ **$28.30**, nhưng thành tiền trên dòng sản phẩm hiển thị **$0.00**. Hai lượt BDD với Claw Hammer cũng hiển thị **$0.00** trên dòng sản phẩm, lần lượt thay cho **$11.48** và **$22.96**. Cả ba lượt phát hiện cùng một lỗi hiển thị.
+**Thực tế trên BUGGY.** Số lượng vẫn là **2**, đơn giá **$14.15** và tổng giỏ **$28.30**, nhưng thành tiền trên dòng sản phẩm hiển thị **$00.00** như trong ảnh minh chứng. Hai lượt BDD với Claw Hammer cũng hiển thị **$0.00** trên dòng sản phẩm, lần lượt thay cho **$11.48** và **$22.96**. Cả ba lượt phát hiện cùng một lỗi hiển thị.
 
 **Test phát hiện.** Cả ba lượt dưới đây xanh trên PROD và đỏ trên BUGGY tại phép kiểm tra thành tiền dòng.
 
 | Test | Dữ liệu | Mong đợi | BUGGY |
 | --- | --- | --- | --- |
-| `tests/ui/test_cart.py::test_cart_two_items_line_total_matches_unit_price_times_quantity` | 2 Combination Pliers | $28.30 | $0.00 |
+| `tests/ui/test_cart.py::test_cart_two_items_line_total_matches_unit_price_times_quantity` | 2 Combination Pliers | $28.30 | $00.00 |
 | `tests/bdd/test_cart_bdd.py::test_cart_add_searched_product_shows_quantity_and_line_total` | 1 Claw Hammer | $11.48 | $0.00 |
 | Cùng test BDD ở trên, dòng `Examples` thứ hai | 2 Claw Hammer | $22.96 | $0.00 |
 
@@ -91,7 +91,7 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 
 - **PROD:** **17 passed** ([Log PROD](logs/tv2-prod-17.log)).
 - **BUGGY (lượt chạy riêng trên máy):** **11 passed, 4 failed, 2 errors** ([Log BUGGY](logs/tv2-buggy-17.log)).
-- **Phân loại 2 ca `ERROR` ở lượt chạy riêng:** `test_cart_add_product_quantity_two_is_stored` gặp `404 Not Found` tại `POST /carts` do khác biệt API giữa hai phiên bản; `test_account_logged_in_page_shows_user_menu` gặp timeout ở `auth_state` do lượt chạy riêng trên máy chưa truyền `ROUTE_PREFIX=/#` (trên CI với cấu hình đầy đủ, lỗi này thể hiện thành `FAILED` nếu route khác). Cả hai không tính là lỗi nghiệp vụ.
+- **Phân loại 2 ca `ERROR` ở lượt chạy riêng:** `test_cart_add_product_quantity_two_is_stored` gặp `404 Not Found` tại `POST /carts` do khác biệt API giữa hai phiên bản; `test_account_logged_in_page_shows_user_menu` gặp timeout ở `auth_state` do lượt chạy riêng trên máy chưa truyền `ROUTE_PREFIX=/#`. Xem mục [Không tính](#không-tính) để đối chiếu với lượt CI.
 
 ### BUG-004 — Tìm kiếm API với từ khóa `wrench` trả về sản phẩm không khớp
 
