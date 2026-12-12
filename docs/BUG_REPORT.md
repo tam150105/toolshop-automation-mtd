@@ -160,6 +160,10 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 
 ## Không tính
 
-- `test_cart_add_product_quantity_two_is_stored` (`ERROR` ở lượt chạy riêng trên máy): gặp `404 Not Found` tại `POST /carts` do khác biệt endpoint/luồng API giữa hai phiên bản, không phải lỗi nghiệp vụ.
-- `test_account_logged_in_page_shows_user_menu` (`ERROR` / lệch route khi thiếu cấu hình): ở lượt chạy riêng chưa đặt `ROUTE_PREFIX=/#` bị timeout ở `auth_state` do cấu hình môi trường/route, không tính là lỗi nghiệp vụ.
-- Các ca `FAILED` trùng lỗi đã ghi nhận ở trên (như các lượt chạy lặp lại cùng một lỗi hiển thị thành tiền dòng sản phẩm hoặc cùng một lỗi API/giao diện đã có mã `BUG-001`–`BUG-007`): gộp/quy về mã lỗi gốc thay vì tính thêm lỗi mới.
+Đối chiếu với [log job BUGGY trên main (`940a5d5`)](https://github.com/tam150105/toolshop-automation-mtd/actions/runs/48979605815/job/150649067815) và [artifact `report-buggy` của cùng lượt chạy](https://github.com/tam150105/toolshop-automation-mtd/actions/runs/48979605815/artifacts/16618837772).
+
+- `test_cart_add_product_quantity_two_is_stored` gặp `404 Not Found` tại `POST /carts` do khác biệt endpoint giữa hai phiên bản. Ca này là `ERROR` trong cả lượt chạy riêng và CI BUGGY.
+- `test_account_logged_in_page_shows_user_menu` là `FAILED` trên CI BUGGY vì không tìm thấy tiêu đề **My account**. Trace ghi nhận `GET /users/me` trả `401`. Phân loại theo dấu hiệu khác biệt phiên đăng nhập. Lượt chạy riêng thiếu `ROUTE_PREFIX=/#` gặp timeout ở `auth_state` và được ghi là `ERROR`.
+- `test_contact_upload_empty_file_shows_confirmation` là `FAILED` trên CI BUGGY. Sau khi bấm gửi, test không thấy thông báo xác nhận. Trace của ca này cũng ghi nhận `GET /users/me` trả `401`, nhưng chưa đủ để kết luận thao tác tải tệp bị lỗi. Chưa tính ca này là lỗi riêng.
+- `test_cart_change_quantity_recalculates_line_total` thất bại **trước khi đổi số lượng**. Thành tiền ban đầu hiển thị `$00.00` thay vì `$14.15`. Gộp cùng hiện tượng thành tiền dòng bằng 0 của BUG-002. Lượt chạy này chưa kiểm được bước tính lại sau khi đổi số lượng.
+- Hai lượt BDD thấy cùng hiện tượng thành tiền dòng bằng 0 cũng được gộp vào BUG-002.
