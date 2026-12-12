@@ -55,9 +55,9 @@ $env:ROUTE_PREFIX = '/#'
 
 Trên BUGGY, đối chiếu các ca đỏ với lần chạy PROD và xem ảnh hoặc mở `trace.zip` trong Playwright Trace Viewer. Phân biệt lỗi nghiệp vụ với khác biệt dữ liệu, môi trường và lỗi thiết lập test.
 
-## Bảng test case UI và BDD
+## Bảng test case
 
-Các ca dùng giỏ hàng hoặc gửi form liên hệ đăng nhập bằng tài khoản kiểm thử riêng. Mỗi dòng `Examples` của BDD tương ứng một lượt chạy.
+Các ca thay đổi giỏ hàng và ca gửi form liên hệ có đính kèm tệp dùng tài khoản kiểm thử riêng. Mỗi dòng `Examples` của BDD tương ứng một lượt chạy.
 
 ### UI
 
@@ -69,7 +69,7 @@ Các ca dùng giỏ hàng hoặc gửi form liên hệ đăng nhập bằng tài
 | UI-04 | Liên hệ | Gửi form trống ([smoke](tests/ui/test_smoke.py)) | Mở Contact và bấm Send với form trống. | Form trống | Hiện thông báo bắt buộc nhập chủ đề và nội dung. |
 | UI-05 | Danh mục | Sắp xếp theo giá ([catalog](tests/ui/test_catalog.py)) | Lần lượt chọn sắp xếp tăng và giảm. Đọc giá theo thứ tự hiển thị. | Tăng dần và giảm dần | Mỗi lượt hiển thị giá theo chiều đã chọn và có ít nhất hai mức giá khác nhau. |
 | UI-06 | Bộ lọc | Lọc theo khoảng giá ([catalog](tests/ui/test_catalog.py)) | Đọc giá ban đầu, kéo đầu trên của thanh trượt xuống rồi đọc danh sách mới. | Giới hạn nằm giữa giá thấp nhất và cao nhất đang hiển thị | Sản phẩm được chọn ở trên giới hạn biến mất. Danh sách còn kết quả và mọi giá hiển thị đều trong giới hạn. |
-| UI-07 | Chi tiết sản phẩm | Đối chiếu với thẻ danh mục ([catalog](tests/ui/test_catalog.py)) | Đọc tên và giá trên thẻ đầu tiên rồi mở chi tiết. | Sản phẩm đầu tiên trong danh mục | Tên và giá trên trang chi tiết khớp với thẻ đã chọn. |
+| UI-07 | Chi tiết sản phẩm | Đối chiếu với thẻ danh mục ([catalog](tests/ui/test_catalog.py)) | Đọc tên và giá trên thẻ đầu tiên rồi mở chi tiết. | Sản phẩm đầu tiên trong danh mục | Tên trên trang chi tiết khớp chính xác với tên trên thẻ, giá khớp với giá trên thẻ. |
 | UI-08 | Giỏ hàng | Tính thành tiền khi thêm nhiều chiếc ([cart](tests/ui/test_cart.py)) | Chọn sản phẩm có thể mua, thêm hai chiếc và mở giỏ. | 2 chiếc | Giỏ hiển thị đúng sản phẩm, số lượng 2 và thành tiền bằng đơn giá nhân 2. |
 | UI-09 | Giỏ hàng | Tiếp tục mua sắm ([cart](tests/ui/test_cart.py)) | Thêm một sản phẩm, mở giỏ và bấm Continue Shopping. | 1 chiếc | Danh mục sản phẩm xuất hiện lại. |
 | UI-10 | Giỏ hàng | Tính lại thành tiền sau khi sửa số lượng ([cart](tests/ui/test_cart.py)) | Thêm một chiếc, mở giỏ và kiểm tra thành tiền. Đổi số lượng ngay trong giỏ rồi rời ô nhập. | Từ 1 lên 2 chiếc | Số lượng hiển thị là 2 và thành tiền đổi từ đơn giá thành đơn giá nhân 2. |
@@ -79,14 +79,14 @@ Các ca dùng giỏ hàng hoặc gửi form liên hệ đăng nhập bằng tài
 | UI-14 | Mạng | Hiển thị danh mục khi ảnh bị chặn ([network](tests/ui/test_network.py)) | Chặn request ảnh rồi mở trang chủ. | Request hình ảnh | Có ít nhất một request ảnh bị chặn và tên sản phẩm vẫn hiển thị. |
 | UI-15 | Danh mục | Hiển thị trạng thái danh sách rỗng ([network](tests/ui/test_network.py)) | Giả lập phản hồi danh mục rỗng rồi mở trang chủ. | Danh sách sản phẩm rỗng | Không có thẻ sản phẩm và hiện “There are no products found.” |
 | UI-16 | Danh mục | Giữ ô tìm kiếm hoạt động khi API lỗi ([network](tests/ui/test_network.py)) | Giả lập API danh mục trả lỗi rồi mở trang chủ. | HTTP 500 | Ô tìm kiếm vẫn nhập được và không có thẻ sản phẩm. |
-| UI-17 | Danh mục | Hiển thị giá từ phản hồi API ([network](tests/ui/test_network.py)) | Chặn phản hồi danh mục, thay giá món đầu tiên rồi xem giá trên giao diện. | Giá giả lập $999.99 | Giá đầu tiên hiển thị là $999.99. |
+| UI-17 | Danh mục | Hiển thị giá từ phản hồi API ([network](tests/ui/test_network.py)) | Lấy phản hồi API danh mục, sửa giá sản phẩm đầu tiên rồi kiểm tra giá hiển thị. | Giá giả lập $999.99 | Giá đầu tiên hiển thị là $999.99. |
 
 ### BDD
 
 | ID | Chức năng | Mô tả | Các bước chính | Dữ liệu | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- |
-| BDD-01 | Tìm kiếm và giỏ hàng | Mua một chiếc từ kết quả tìm kiếm ([feature](tests/bdd/features/cart.feature)) | Đăng nhập với giỏ trống, tìm sản phẩm, mở chi tiết, thêm một chiếc rồi xem giỏ. | `hammer`, Claw Hammer, 1 chiếc | Đúng sản phẩm, số lượng 1, thành tiền bằng đơn giá. |
-| BDD-02 | Tìm kiếm và giỏ hàng | Mua hai chiếc từ kết quả tìm kiếm ([feature](tests/bdd/features/cart.feature)) | Đăng nhập với giỏ trống, tìm sản phẩm, mở chi tiết, thêm hai chiếc rồi xem giỏ. | `hammer`, Claw Hammer, 2 chiếc | Đúng sản phẩm, số lượng 2, thành tiền bằng đơn giá nhân 2. |
+| BDD-01 | Tìm kiếm và giỏ hàng | Thêm một chiếc vào giỏ từ kết quả tìm kiếm ([feature](tests/bdd/features/cart.feature)) | Đăng nhập với giỏ trống, tìm sản phẩm, mở chi tiết, thêm một chiếc rồi xem giỏ. | `hammer`, Claw Hammer, 1 chiếc | Đúng sản phẩm, số lượng 1, thành tiền bằng đơn giá. |
+| BDD-02 | Tìm kiếm và giỏ hàng | Thêm hai chiếc vào giỏ từ kết quả tìm kiếm ([feature](tests/bdd/features/cart.feature)) | Đăng nhập với giỏ trống, tìm sản phẩm, mở chi tiết, thêm hai chiếc rồi xem giỏ. | `hammer`, Claw Hammer, 2 chiếc | Đúng sản phẩm, số lượng 2, thành tiền bằng đơn giá nhân 2. |
 
 ### API
 
@@ -101,8 +101,6 @@ Các ca dùng giỏ hàng hoặc gửi form liên hệ đăng nhập bằng tài
 | API-07 | Đăng ký | Không lộ mật khẩu trong phản hồi ([users_api](tests/api/test_users_api.py)) | Gửi `POST /users/register` với thông tin hợp lệ. | Email mới, mật khẩu mạnh | Trả về `201` và không có khóa `password` trong JSON. |
 | API-08 | Giỏ hàng | Tạo giỏ và thêm sản phẩm ([carts_api](tests/api/test_carts_api.py)) | Dùng fixture `new_cart` tạo giỏ, thêm sản phẩm số lượng 2 rồi `GET /carts/{id}`. | Sản phẩm đầu tiên, số lượng 2 | Giỏ lưu đúng 1 mặt hàng với số lượng 2 và `product_id` khớp. |
 
-*(Các ca `page.route()` trong `tests/ui/test_network.py` gồm chặn tài nguyên ảnh và giả lập phản hồi được liệt kê ở `UI-14` đến `UI-17` trong bảng UI phía trên.)*
-
 ## Sử dụng AI
 
 ### Thành viên 1 – Tâm
@@ -112,9 +110,7 @@ Các ca dùng giỏ hàng hoặc gửi form liên hệ đăng nhập bằng tài
 | Sprint 1 | AI hỗ trợ soạn nháp bốn smoke test và chỉnh ca thêm vào giỏ dùng fixture `logged_in_page` với tài khoản kiểm thử tạo qua API. | [PR #1](https://github.com/tam150105/toolshop-automation-mtd/pull/1) |
 | Sprint 2, nửa đầu | AI hỗ trợ triển khai năm kịch bản UI: sắp xếp giá, kéo thanh trượt giá, mở chi tiết sản phẩm, kiểm tra thành tiền và tiếp tục mua sắm. Phần xử lý chính gồm chọn giới hạn giá theo dữ liệu đang hiển thị, cô lập giỏ hàng qua fixture `isolated_cart_page` và chọn sản phẩm còn mua được cho hai test giỏ hàng. | [PR #2](https://github.com/tam150105/toolshop-automation-mtd/pull/2) và [PR #7](https://github.com/tam150105/toolshop-automation-mtd/pull/7) |
 | Sprint 2, nửa sau | AI hỗ trợ viết feature Gherkin, step definition và docstring ba phần cho luồng tìm sản phẩm, thêm vào giỏ, kiểm tra số lượng và thành tiền. Hai dòng `Examples` chạy với số lượng 1 và 2, dùng lại Page Object và tài khoản kiểm thử riêng. | [PR #8](https://github.com/tam150105/toolshop-automation-mtd/pull/8) |
-| Sprint 3 | AI hỗ trợ chạy nhóm test UI, h giỏ hàng và BDD trên PROD và BUGGY, đối chiếu log với ảnh và trace, rồi soạn báo cáo ba lỗi. Ba lượt test thành tiền được gộp vào cùng mục BUG-002. | [PR #11](https://github.com/tam150105/toolshop-automation-mtd/pull/11) |
-
-TV1 có thể bắt đầu đọc các ca sắp xếp giá và mở chi tiết sản phẩm trong `tests/ui/test_catalog.py`, sau đó đọc ca tiếp tục mua sắm trong `tests/ui/test_cart.py`. Đây là các ca ngắn để luyện giải thích Page Object và kết quả mong đợi.
+| Sprint 3 | AI hỗ trợ chạy nhóm test UI, giỏ hàng và BDD trên PROD và BUGGY, đối chiếu log với ảnh và trace, rồi soạn báo cáo ba lỗi. Ba lượt test thành tiền được gộp vào cùng mục BUG-002. | [PR #11](https://github.com/tam150105/toolshop-automation-mtd/pull/11) |
 
 **Minh chứng soát bản AI trong Sprint 3**
 
