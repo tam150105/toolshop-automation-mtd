@@ -106,6 +106,9 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 
 **Bằng chứng.** [Log BUG-004](logs/tv2-buggy-17.log#L33-L34) ghi nhận `GET /products/search?q=wrench` trả về `['Adjustable Wrench', 'Angled Spanner', 'Phillips Screwdriver', 'Circular Saw']` (3 sản phẩm không chứa `wrench`).
 
+- [Ảnh kết quả BUG-004](screenshots/BUG-004.png) từ `report-buggy.html`.
+- [Artifact chứa trace BUG-004](https://github.com/tam150105/toolshop-automation-mtd/actions/runs/48813217206/artifacts/16535599378). Đường dẫn trong artifact là `test-results/tests-api-test-products-api-py-test-products-search-returns-only-matching-names-wrench/trace.zip`.
+
 ### BUG-005 — Đăng ký tài khoản với mật khẩu rò rỉ vẫn thành công
 
 1. Gửi `POST /users/register` tới API Toolshop BUGGY với email hợp lệ và mật khẩu `Welcome01!`.
@@ -119,6 +122,9 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 
 **Bằng chứng.** [Log BUG-005](logs/tv2-buggy-17.log#L35-L36) ghi nhận `POST /users/register` với mật khẩu `Welcome01!` trả về `201 Created` thay vì `422` (đã ẩn thông tin email và id).
 
+- [Ảnh kết quả BUG-005](screenshots/BUG-005.png) từ `report-buggy.html`.
+- [Artifact chứa trace BUG-005](https://github.com/tam150105/toolshop-automation-mtd/actions/runs/48813217206/artifacts/16535599378). Đường dẫn trong artifact là `test-results/tests-api-test-users-api-py-test-users-register-leaked-password-is-rejected/trace.zip`.
+
 ### BUG-006 — Phản hồi đăng ký tài khoản làm lộ mật khẩu
 
 1. Gửi `POST /users/register` hợp lệ tới API Toolshop BUGGY.
@@ -131,6 +137,9 @@ $env:BASE_URL="https://with-bugs.practicesoftwaretesting.com"; $env:API_URL="htt
 **Test phát hiện.** `tests/api/test_users_api.py::test_users_register_response_does_not_expose_password` xanh trên PROD và đỏ trên BUGGY.
 
 **Bằng chứng.** [Log BUG-006](logs/tv2-buggy-17.log#L37-L38) ghi nhận JSON phản hồi của `POST /users/register` chứa khóa `"password"` (email, id và password đã được che).
+
+- [Ảnh kết quả BUG-006](screenshots/BUG-006.png) từ `report-buggy.html`.
+- [Artifact chứa trace BUG-006](https://github.com/tam150105/toolshop-automation-mtd/actions/runs/48813217206/artifacts/16535599378). Đường dẫn trong artifact là `test-results/tests-api-test-users-api-py-test-users-register-response-does-not-expose-password/trace.zip`.
 
 ### BUG-007 — Giao diện không hiện thông báo khi danh sách sản phẩm rỗng
 
